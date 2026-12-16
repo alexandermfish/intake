@@ -1,0 +1,17 @@
+services:
+  postgres:
+    image: postgres:17
+    profiles: [test]
+    environment:
+      POSTGRES_DB: intake_test
+      POSTGRES_USER: intake_test
+      POSTGRES_PASSWORD: intake_test
+    ports:
+      - "127.0.0.1:55432:5432"
+    tmpfs:
+      - /var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "intake_test", "-d", "intake_test"]
+      interval: 2s
+      timeout: 3s
+      retries: 20

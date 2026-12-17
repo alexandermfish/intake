@@ -1,6 +1,12 @@
 # Intake
 
-Intake authenticates members by normalised login and uses the stored UUID as their identity. The disposable member exists only in integration tests. OIDC is the [next ticket](tickets/INT-003.md).
+Intake authenticates members by email address and password and uses the stored UUID as their identity. The disposable member exists only in integration tests. OIDC is the [next ticket](tickets/INT-003.md).
+
+## Database migrations
+
+Apply schema changes through Flyway, not by replaying SQL files directly. Flyway records each version once, so restarting against an up-to-date database runs no migrations. Add a new version for every change; never edit an applied migration. Hibernate validates the schema without modifying it.
+
+Before upgrading from V1, replace any username-only values in `account.normalised_login` with the members’ unique, lowercase email addresses. V2 renames the column to `email` and rejects non-email logins.
 
 ## Run the integration tests
 

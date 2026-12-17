@@ -24,8 +24,8 @@ class MemberAuthenticationIntegrationTest {
     @Autowired PasswordEncoder encoder;
     @Autowired Clock clock;
 
-    private String signIn(String login, String password) {
-        var request = UsernamePasswordAuthenticationToken.unauthenticated(login, password);
+    private String signIn(String email, String password) {
+        var request = UsernamePasswordAuthenticationToken.unauthenticated(email, password);
         return provider.authenticate(request).getName();
     }
 
@@ -36,30 +36,30 @@ class MemberAuthenticationIntegrationTest {
     }
 
     @Test
-    void normalisedLoginResolvesToStableSubject() {
+    void emailResolvesToStableSubject() {
         var member = MemberFixture.create(jdbc, encoder, clock);
         String hash = jdbc.queryForObject("SELECT password_hash FROM credential WHERE account_id = ?",
                 String.class, member.id());
         assertThat(hash).isNotEqualTo(member.password());
         assertThat(encoder.matches(member.password(), hash)).isTrue();
-        assertThat(signIn("  TESTmember  ", member.password())).isEqualTo(member.id().toString());
-        assertThat(signIn(member.login(), member.password())).isEqualTo(member.id().toString());
+        assertThat(signIn("  TESTmember@EXAMPLE.com  ", member.password())).isEqualTo(member.id().toString());
+        assertThat(signIn(member.email(), member.password())).isEqualTo(member.id().toString());
     }
 
     @Test
     void rejectsAccountWithoutCredential() {
         var member = MemberFixture.create(jdbc, encoder, clock);
         jdbc.update("DELETE FROM credential WHERE account_id = ?", member.id());
-        assertThatThrownBy(() -> signIn(member.login(), member.password()))
+        assertThatThrownBy(() -> signIn(member.email(), member.password()))
                 .isInstanceOf(BadCredentialsException.class);
     }
 
     @Test
     void rejectsInvalidCredentials() {
         var member = MemberFixture.create(jdbc, encoder, clock);
-        assertThatThrownBy(() -> signIn("unknown", member.password()))
+        assertThatThrownBy(() -> signIn("unknown@example.com", member.password()))
                 .isInstanceOf(BadCredentialsException.class);
-        assertThatThrownBy(() -> signIn(member.login(), "wrong"))
+        assertThatThrownBy(() -> signIn(member.email(), "wrong"))
                 .isInstanceOf(BadCredentialsException.class);
 
     }
@@ -68,7 +68,7 @@ class MemberAuthenticationIntegrationTest {
     void rejectsDisabledMembers() {
         var member = MemberFixture.create(jdbc, encoder, clock);
         jdbc.update("UPDATE account SET status = 'DISABLED', disabled_at = now() WHERE id = ?", member.id());
-        assertThatThrownBy(() -> signIn(member.login(), member.password()))
+        assertThatThrownBy(() -> signIn(member.email(), member.password()))
                 .isInstanceOf(DisabledException.class);
     }
 }

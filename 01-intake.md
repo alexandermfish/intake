@@ -30,7 +30,7 @@ Start an independent intake project with a Maven wrapper, Java 25, Spring Boot, 
 2. **Bootstrap a person.** A local setup command creates a single-use, short-lived invitation to create the first administrator. Atomically mark it consumed. Refuse a second bootstrap after success. Add admin-created invitations for members. No email provider or public signup required.
 3. **Prove browser login.** Register two confidential development clients with exact callback URLs. Sign in to the first, open the second using the same Intake session, then compare the validated subjects. Applications keep separate sessions.
 4. **Prove API isolation.** Issue a user token for each test audience and a service token for Viceroy. Protect two minimal endpoints. Verify the rejection matrix below before adding domain code.
-5. **Prove lifecycle.** Change a login name, rotate a credential, revoke a session, disable a member and restart Intake. Record results in a repeatable integration suite. Deliver discovery metadata, example decoded claims and consumer configuration to both downstream projects.
+5. **Prove lifecycle.** Change an email address, rotate a credential, revoke a session, disable a member and restart Intake. Record results in a repeatable integration suite. Deliver discovery metadata, example decoded claims and consumer configuration to both downstream projects.
 
 Use a Compose test profile and real PostgreSQL migrations for these tests. The two development clients are test fixtures and must be absent from release configuration.
 
@@ -38,7 +38,7 @@ Use a Compose test profile and real PostgreSQL migrations for these tests. The t
 
 | Record | Essential fields and constraints |
 | --- | --- |
-| User | Immutable UUID, unique normalised login, display name, status, createdAt, disabledAt. Never reuse a subject. |
+| User | Immutable UUID, unique email address, display name, status, createdAt, disabledAt. Never reuse a subject. |
 | Credential | User ID, adaptive password hash with algorithm parameters, changedAt. Keep raw passwords out of logs, events and storage. |
 | Invitation | Digest, expiry, issuer, allowed role, consumedAt. Consume and create the account in one transaction. |
 | Client | Stable client ID, allowed grants, exact callbacks, audiences, scopes and credential reference. Provision through private setup. |

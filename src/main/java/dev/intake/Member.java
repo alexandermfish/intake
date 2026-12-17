@@ -20,7 +20,8 @@ class Member {
 
     @Id
     private UUID id;
-    private String normalisedLogin;
+
+    private String email;
     private String displayName;
 
     @Enumerated(EnumType.STRING)

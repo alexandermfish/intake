@@ -6,5 +6,5 @@ import java.util.UUID;
 import org.springframework.data.repository.Repository;
 
 interface MemberRepository extends Repository<Member, UUID> {
-    Optional<Member> findByNormalisedLogin(String normalisedLogin);
+    Optional<Member> findByEmail(String email);
 }

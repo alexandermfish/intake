@@ -16,13 +16,13 @@ class MemberService implements UserDetailsService {
         this.members = members;
     }
 
-    static String normaliseLogin(String login) {
-        return login.strip().toLowerCase(Locale.ROOT);
+    static String normaliseEmail(String email) {
+        return email.strip().toLowerCase(Locale.ROOT);
     }
 
     @Override
-    public UserDetails loadUserByUsername(String login) {
-        var member = members.findByNormalisedLogin(normaliseLogin(login))
+    public UserDetails loadUserByUsername(String email) {
+        var member = members.findByEmail(normaliseEmail(email))
                 .filter(account -> account.passwordHash() != null)
                 .orElseThrow(() -> new UsernameNotFoundException("Member not found"));
         return User.withUsername(member.id().toString())

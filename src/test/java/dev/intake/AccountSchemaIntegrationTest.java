@@ -19,31 +19,49 @@ class AccountSchemaIntegrationTest {
     @Autowired JdbcTemplate jdbc;
     @Autowired Flyway flyway;
 
-    private void insertAccount(UUID id, String login) {
+    private void insertAccount(UUID id, String email) {
         jdbc.update("""
-                INSERT INTO account (id, normalised_login, display_name, status, created_at)
+                INSERT INTO account (id, email, display_name, status, created_at)
                 VALUES (?, ?, 'Test member', 'ACTIVE', now())
-                """, id, login);
+                """, id, email);
     }
 
     @Test
-    void migrationsPreserveExistingAccount() {
+    void rerunningMigrationsPreservesAccountAndCredential() {
         UUID id = UUID.randomUUID();
-        insertAccount(id, id.toString());
+        insertAccount(id, id + "@example.com");
         try {
+            jdbc.update("""
+                    INSERT INTO credential (account_id, password_hash, changed_at)
+                    VALUES (?, 'test-hash', now())
+                    """, id);
+            String query = """
+                    SELECT a.*, c.* FROM account a
+                    JOIN credential c ON c.account_id = a.id
+                    WHERE a.id = ?
+                    """;
+            var before = jdbc.queryForMap(query, id);
+
             assertThat(flyway.migrate().migrationsExecuted).isZero();
-            assertThat(jdbc.queryForObject("SELECT id FROM account WHERE id = ?", UUID.class, id))
-                    .isEqualTo(id);
+            assertThat(jdbc.queryForMap(query, id)).isEqualTo(before);
         } finally {
+            jdbc.update("DELETE FROM credential WHERE account_id = ?", id);
             jdbc.update("DELETE FROM account WHERE id = ?", id);
         }
     }
 
     @Test
     @Transactional
-    void rejectsDuplicateLogin() {
-        insertAccount(UUID.randomUUID(), "member");
+    void rejectsUsernameWithoutEmailDomain() {
         assertThatThrownBy(() -> insertAccount(UUID.randomUUID(), "member"))
+                .isInstanceOf(DataIntegrityViolationException.class);
+    }
+
+    @Test
+    @Transactional
+    void rejectsDuplicateEmail() {
+        insertAccount(UUID.randomUUID(), "member@example.com");
+        assertThatThrownBy(() -> insertAccount(UUID.randomUUID(), "member@example.com"))
                 .isInstanceOf(DuplicateKeyException.class);
     }
 

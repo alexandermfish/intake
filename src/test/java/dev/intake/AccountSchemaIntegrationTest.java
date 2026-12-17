@@ -15,7 +15,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 @SpringBootTest
-class AccountSchemaIntegrationTest {
+class AccountSchemaIntegrationTest extends IssuerTest {
     @Autowired JdbcTemplate jdbc;
     @Autowired Flyway flyway;
 

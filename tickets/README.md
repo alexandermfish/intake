@@ -4,8 +4,8 @@ Run one ticket at a time. **Ticket 5 finishes the [first implementation ticket](
 
 - [x] [INT-001](INT-001.md) Build Intake and connect PostgreSQL
 - [x] [INT-002](INT-002.md) Authenticate one disposable member
-- [ ] [INT-003](INT-003.md) Publish the OIDC issuer and public keys
-- [ ] [INT-004](INT-004.md) Connect two test browser clients
+- [x] [INT-003](INT-003.md) Publish the OIDC issuer and public keys
+- [x] [INT-004](INT-004.md) Connect two test browser clients
 - [ ] [INT-005](INT-005.md) Prove single sign-on across a restart
 - [ ] [INT-006](INT-006.md) Reject tokens sent to the wrong API
 

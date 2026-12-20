@@ -18,7 +18,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 @SpringBootTest
 @Transactional
-class MemberAuthenticationIntegrationTest {
+class MemberAuthenticationIntegrationTest extends IssuerTest {
     @Autowired JdbcTemplate jdbc;
     @Autowired DaoAuthenticationProvider provider;
     @Autowired PasswordEncoder encoder;
